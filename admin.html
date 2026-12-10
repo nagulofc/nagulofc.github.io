@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Reels admin</title>
+<style>
+body{font:16px/1.5 system-ui,sans-serif;max-width:720px;margin:auto;padding:20px;background:#f4f1ff;color:#160d33}
+input,select,button{font:inherit;padding:10px;border-radius:10px;border:1px solid #bbb;background:#fff;color:#160d33}
+button{cursor:pointer}.main{background:#5b21e6;color:#fff;border:0;font-weight:700}
+.line{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.line input{flex:1;min-width:200px}
+.row{display:flex;gap:12px;background:#fff;border-radius:14px;padding:10px;margin:10px 0}
+.row img{width:64px;height:100px;object-fit:cover;border-radius:8px}.row>div{flex:1;min-width:0}
+.row input{width:100%;box-sizing:border-box}
+</style>
+</head>
+<body>
+<h1>Reels admin</h1>
+<form id="login">
+ <div class="line"><input id="user" placeholder="Username" autocomplete="username" required></div>
+ <div class="line"><input id="pass" type="password" placeholder="Password" autocomplete="current-password" required><button class="main">Log in</button></div>
+</form>
+<div id="editor" hidden>
+ <div class="line"><input id="url" placeholder="Paste a YouTube link"><select id="tag"></select><button id="add">Add reel</button></div>
+ <div id="list"></div>
+ <div class="line"><button class="main" id="save">Download reels.json</button></div>
+ <h2>Change password</h2>
+ <div class="line"><input id="newpass" type="password" placeholder="New password (6+ characters)"><button id="change">Change</button></div>
+</div>
+<p id="msg" role="status"></p>
+<script>
+const TAGS={reels:'Reels',ai:'AI reels',ads:'AI product ads'};
+const $=s=>document.querySelector(s);
+const say=t=>$('#msg').textContent=t;
+const idOf=u=>(u.trim().match(/(?:youtu\.be\/|shorts\/|embed\/|[?&]v=|^)([\w-]{11})(?=[?&#/]|$)/)||[])[1];
+const options=sel=>Object.entries(TAGS).map(([k,v])=>`<option value="${k}"${k===sel?' selected':''}>${v}</option>`).join('');
+let data;
+const hash=async t=>btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)))));
+$('#tag').innerHTML=options('reels');
+
+$('#login').onsubmit=async e=>{
+ e.preventDefault();
+ try{
+  const r=await fetch('reels.json',{cache:'no-store'});
+  if(!r.ok)throw 0;
+  data=await r.json();
+ }catch{return say('reels.json not found. Upload it next to this page.')}
+ const user=$('#user').value.trim(),pass=$('#pass').value;
+ const ok=user==='nagulofc'&&(data.auth?await hash(pass)===data.auth:pass==='824827');
+ if(!ok)return say('Wrong username or password.');
+ $('#login').hidden=true;$('#editor').hidden=false;say('');draw();
+};
+$('#change').onclick=async()=>{
+ const p=$('#newpass').value;
+ if(p.length<6)return say('Use at least 6 characters.');
+ data.auth=await hash(p);$('#newpass').value='';say('Password set. Download reels.json and upload it to apply.');
+};
+
+function draw(){
+ $('#list').innerHTML='';
+ data.reels.forEach((v,i)=>{
+  const d=document.createElement('div');d.className='row';
+  d.innerHTML=`<img alt="" src="https://i.ytimg.com/vi/${idOf(v.id)||''}/hqdefault.jpg"><div><input aria-label="YouTube link" value="https://youtu.be/${idOf(v.id)||''}"><div class="line"><select aria-label="Category">${options(v.tag)}</select><button data-a="top">${data.top===v.id?'★ On top':'Put on top'}</button><button data-a="up">↑</button><button data-a="down">↓</button><button data-a="del">Delete</button></div></div>`;
+  d.querySelector('input').onchange=e=>{const id=idOf(e.target.value);if(!id){say('That is not a YouTube link.');return draw()}if(data.top===v.id)data.top=id;v.id=id;draw()};
+  d.querySelector('select').onchange=e=>v.tag=e.target.value;
+  d.querySelectorAll('button').forEach(b=>b.onclick=()=>{
+   const a=b.dataset.a;
+   if(a==='top')data.top=v.id;
+   else{
+    data.reels.splice(i,1);
+    if(a!=='del'){
+     let j=i;const step=a==='up'?-1:1;
+     for(let k=i+(step<0?-1:0);k>=0&&k<data.reels.length;k+=step)if(data.reels[k].tag===v.tag){j=step<0?k:k+1;break}
+     data.reels.splice(j,0,v);
+    }
+   }
+   draw();
+  });
+  $('#list').append(d);
+ });
+}
+
+$('#add').onclick=()=>{
+ const id=idOf($('#url').value);
+ if(!id)return say('Paste a valid YouTube link.');
+ data.reels.unshift({id,tag:$('#tag').value});$('#url').value='';say('Added. Press Download reels.json to save.');draw();
+};
+
+$('#save').onclick=()=>{
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,1)],{type:'application/json'}));
+ a.download='reels.json';a.click();
+ say('Downloaded. Upload it to your GitHub repository to update the site.');
+};
+</script>
+</body>
+</html>
