@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nagulmeera, reels that get watched</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f1ff;--ink:#160d33;--vio:#5b21e6;--go:#1fd872;--card:#fff}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font:400 17px/1.6 Sora,system-ui,sans-serif;padding-bottom:96px}
+.wrap{max-width:1080px;margin:auto;padding:0 22px}
+h1{font-size:clamp(40px,6.5vw,76px);line-height:1.05;letter-spacing:-.04em}
+h2{font-size:clamp(30px,4.5vw,48px);line-height:1.15;letter-spacing:-.03em;margin-bottom:24px}
+.hero{display:grid;grid-template-columns:1.3fr 1fr;gap:48px;align-items:center;min-height:92vh;padding-top:40px;padding-bottom:40px}
+.hero p{font-size:20px;margin:24px 0 32px}
+.btn{display:inline-block;background:var(--go);color:var(--ink);font:800 17px Sora,sans-serif;text-decoration:none;padding:17px 28px;border-radius:99px;box-shadow:0 12px 28px #1fd87255}
+.phone{width:100%;max-width:330px;margin:auto;aspect-ratio:9/16;border:10px solid var(--ink);border-radius:40px;overflow:hidden;background:#000;box-shadow:0 40px 80px #5b21e644}
+.phone iframe,.reel img,.reel iframe{width:100%;height:100%;border:0;object-fit:cover}
+section{padding-top:96px}
+.feed{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:16px;scrollbar-width:none;cursor:grab;overscroll-behavior-x:contain}
+.feed::-webkit-scrollbar{display:none}
+.feed.drag{scroll-snap-type:none;cursor:grabbing}
+.reel{position:relative;user-select:none;-webkit-user-drag:none}.reel img{pointer-events:none}
+.shield{position:absolute;inset:0;display:none}.reel.live .shield{display:block}
+.item{flex:0 0 260px;scroll-snap-align:start}
+.reel{width:100%;aspect-ratio:9/16;border:0;border-radius:22px;overflow:hidden;background:#000;cursor:pointer;display:block}
+.want{display:block;text-align:center;margin-top:10px;padding:12px;border-radius:99px;background:var(--card);color:var(--vio);font-weight:600;text-decoration:none}
+.item.seen .want{background:var(--vio);color:#fff}
+.dark{background:var(--ink);color:#fff;border-radius:32px;padding:48px 32px;margin-top:96px}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0 24px}
+.chips button{font:600 15px Sora,sans-serif;padding:12px 20px;border-radius:99px;border:2px solid #fff5;background:none;color:#fff;cursor:pointer}
+.chips button[aria-pressed=true]{background:#fff;color:var(--ink)}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;list-style-position:inside}
+.steps li{background:var(--card);border-radius:20px;padding:26px;font-weight:600}
+.bar{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));max-width:620px;margin:auto;background:var(--card);border-radius:99px;padding:8px 8px 8px 22px;display:flex;justify-content:space-between;align-items:center;gap:12px;box-shadow:0 12px 40px #160d3340;font-weight:600;font-size:14px;z-index:5}
+.bar .btn{padding:12px 20px;font-size:15px;white-space:nowrap}
+:focus-visible{outline:3px solid var(--vio);outline-offset:3px}
+@media(max-width:760px){.hero{grid-template-columns:1fr}.item{flex-basis:72%}}
+</style>
+</head>
+<body>
+<header class="wrap hero">
+ <div>
+  <h1>You have 3 seconds before they swipe.</h1>
+  <p>I’m Nagulmeera. I edit reels and videos built to hold attention from the first frame. Watch one and judge for yourself.</p>
+  <a class="btn wa" data-msg="Hi Nagulmeera, I want reels like yours.">Get my video edited</a>
+ </div>
+ <div class="phone"><iframe referrerpolicy="strict-origin-when-cross-origin" title="Featured reel" allow="autoplay; encrypted-media" src="https://www.youtube.com/embed/oY62ZJRhyx0?autoplay=1&mute=1&loop=1&playlist=oY62ZJRhyx0&playsinline=1&rel=0&enablejsapi=1"></iframe></div>
+</header>
+<main class="wrap">
+ <section><h2>Which one would you post as yours?</h2><div class="feed"></div></section>
+ <div class="dark">
+  <h2>What do you want more of?</h2>
+  <div class="chips"><button>Views</button><button>Followers</button><button>Customers</button><button>Free time</button></div>
+  <a class="btn wa" id="goal" data-msg="Hi Nagulmeera, I need help with my videos.">Tell me on WhatsApp</a>
+ </div>
+ <section><h2>Starting takes one message</h2><ol class="steps"><li>Send a raw clip or just your idea.</li><li>We agree on the style, price and delivery date.</li><li>You get an edit ready to post.</li></ol></section>
+ <section><h2>Your next video is already half done. You filmed it.</h2><a class="btn wa" data-msg="Hi Nagulmeera, I have footage ready to edit.">Send me your footage</a></section>
+</main>
+<div class="bar"><span>Like what you see?</span><a class="btn wa" data-msg="Hi Nagulmeera, I like your work.">Chat now</a></div>
+<script>
+const wa=m=>'https://wa.me/919966099149?text='+encodeURIComponent(m);
+document.querySelectorAll('.wa').forEach(a=>a.href=wa(a.dataset.msg));
+'E_w_BwxG9Mk fm7xViFKF4Q Fh9WM0gsKvk 1vKXzS0bDP8 XEiu5VI8sQU UWGvdKzyC3A 7KNADFAETWk xltzGly7Bp0 JVB77TGe89I -_lRk1Xj6WU SmcwVjRkVOM vyftk-Rr3ks PK0UA07-KkY'.split(' ').forEach((id,i)=>{
+ const d=document.createElement('div');d.className='item';
+ d.innerHTML=`<button class="reel" aria-label="Play reel ${i+1}"><img src="https://i.ytimg.com/vi/${id}/hqdefault.jpg" alt="" loading="lazy"></button><a class="want" href="${wa('Hi Nagulmeera, I want an edit like this: https://youtu.be/'+id)}">I want one like this</a>`;
+ const r=d.firstChild;
+ r.onclick=()=>{const f=document.createElement('div');f.className='reel';f.innerHTML=`<iframe referrerpolicy="strict-origin-when-cross-origin" title="Reel ${i+1}" allow="autoplay; encrypted-media; fullscreen" src="https://www.youtube.com/embed/${id}?autoplay=1&rel=0&playsinline=1&enablejsapi=1"></iframe><div class="shield"></div>`;watch(f.querySelector('iframe'));f.lastChild.onclick=()=>{const v=f.firstChild;send(v,v.state===1?'pauseVideo':'playVideo')};pauseOthers(f.firstChild);r.replaceWith(f);d.classList.add('seen')};
+ document.querySelector('.feed').append(d);
+});
+const players=[];
+const post=(f,o)=>f.contentWindow&&f.contentWindow.postMessage(JSON.stringify(o),'*');
+const send=(f,func)=>post(f,{event:'command',func,args:[]});
+const pauseOthers=me=>players.forEach(f=>f!==me&&send(f,'pauseVideo'));
+function watch(f){players.push(f);const hi=()=>post(f,{event:'listening',id:players.indexOf(f)});f.addEventListener('load',()=>{hi();setTimeout(hi,800)})}
+addEventListener('message',e=>{
+ const f=players.find(p=>p.contentWindow===e.source);if(!f)return;
+ let m;try{m=JSON.parse(e.data)}catch{return}
+ const st=m.info&&typeof m.info==='object'?m.info.playerState:m.event==='onStateChange'?m.info:undefined;
+ if(st===undefined)return;
+ const was=f.state;f.state=st;
+ const box=f.closest('.reel');if(box&&(st===1||st===2))box.classList.add('live');
+ if(st===1&&was!==1&&box)pauseOthers(f);
+});
+watch(document.querySelector('.phone iframe'));
+const feed=document.querySelector('.feed');
+new IntersectionObserver(es=>es.forEach(e=>{const f=e.target.querySelector('iframe');if(f&&e.intersectionRatio<.5)send(f,'pauseVideo')}),{threshold:.5}).observe(document.querySelector('.phone'));
+let x,left,moved;
+feed.addEventListener('pointerdown',e=>{moved=false;if(e.pointerType!=='mouse')return;x=e.clientX;left=feed.scrollLeft});
+addEventListener('pointermove',e=>{if(x===undefined)return;const d=e.clientX-x;if(Math.abs(d)>6){moved=true;feed.classList.add('drag');feed.scrollLeft=left-d}});
+addEventListener('pointerup',()=>{x=undefined;feed.classList.remove('drag')});
+feed.addEventListener('click',e=>{if(moved){e.preventDefault();e.stopPropagation();moved=false}},true);
+const off=new IntersectionObserver(es=>es.forEach(e=>{const f=e.target.querySelector('iframe');if(f&&e.intersectionRatio<.5)send(f,'pauseVideo')}),{threshold:.5});
+document.querySelectorAll('.item').forEach(i=>off.observe(i));
+const chips=document.querySelectorAll('.chips button');
+chips.forEach(c=>c.onclick=()=>{
+ chips.forEach(x=>x.setAttribute('aria-pressed',x===c));
+ const g=document.getElementById('goal');
+ g.textContent='Get me more '+c.textContent.toLowerCase();
+ g.href=wa('Hi Nagulmeera, I want more '+c.textContent.toLowerCase()+' from my videos.');
+});
+</script>
+</body>
+</html>
